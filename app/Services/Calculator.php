@@ -6,7 +6,7 @@ class Calculator
 {
     public function add($x, $y)
     {
-        return $x+$y;
+        return $x + $y;
     }
 
     public function subtract($x, $y)
@@ -14,3 +14,4 @@ class Calculator
         return $x - $y;
     }
 }
+
