@@ -1,2 +1,6 @@
-# php-cicd-lab
-Laboratory work 1 - PHP CI/CD
+# PHP CI/CD Laboratory Work
+
+PHP Calculator with automated testing and code quality checks.
+
+Student: Andrii Kochkodan
+Group: KN-41
