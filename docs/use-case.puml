@@ -1,0 +1,60 @@
+@startuml
+left to right direction
+
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Менеджер" as Manager
+actor "Комірник" as Worker
+actor "Адміністратор" as Admin
+
+rectangle "Система обліку товарів на складі" {
+
+    usecase "Авторизуватися" as UC1
+    usecase "Переглянути залишки" as UC2
+    usecase "Сформувати звіт" as UC3
+    usecase "Переглянути історію руху" as UC4
+
+    usecase "Додати товар" as UC5
+    usecase "Зареєструвати надходження" as UC6
+    usecase "Списати товар" as UC7
+
+    usecase "Керувати користувачами" as UC8
+    usecase "Керувати категоріями" as UC9
+    usecase "Керувати постачальниками" as UC10
+
+    usecase "Перевірити дані" as UC11
+    usecase "Оновити залишки" as UC12
+    usecase "Фільтрувати залишки" as UC13
+
+    usecase "Сформувати звіт надходжень" as UC14
+    usecase "Сформувати звіт списань" as UC15
+}
+
+Manager -- UC1
+Manager -- UC2
+Manager -- UC3
+Manager -- UC4
+
+Worker -- UC1
+Worker -- UC5
+Worker -- UC6
+Worker -- UC7
+
+Admin -- UC1
+Admin -- UC8
+Admin -- UC9
+Admin -- UC10
+
+UC6 ..> UC11 : <<include>>
+UC6 ..> UC12 : <<include>>
+
+UC7 ..> UC11 : <<include>>
+UC7 ..> UC12 : <<include>>
+
+UC13 ..> UC2 : <<extend>>
+
+UC14 --|> UC3
+UC15 --|> UC3
+
+@enduml
