@@ -1,0 +1,155 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+abstract class User {
+    -id: Long
+    -name: String
+    -email: String
+    -password: String
+    -role: String
+    +login(email: String, password: String): Boolean
+    +logout(): void
+    +updateProfile(name: String): void
+    +changePassword(password: String): void
+    +hasPermission(permission: String): Boolean
+}
+
+class Administrator {
+    -department: String
+    -accessLevel: Integer
+    -active: Boolean
+    -createdAt: DateTime
+    -updatedAt: DateTime
+    +createUser(name: String): User
+    +deleteUser(id: Long): Boolean
+    +updateUser(id: Long): void
+    +assignRole(id: Long, role: String): void
+    +manageSettings(): void
+}
+
+class Product {
+    -id: Long
+    -name: String
+    -sku: String
+    -price: Decimal
+    -categoryId: Long
+    +create(name: String): Boolean
+    +updatePrice(price: Decimal): void
+    +getDetails(): String
+    +getStock(): Integer
+    +delete(): Boolean
+}
+
+class Category {
+    -id: Long
+    -name: String
+    -description: String
+    -createdAt: DateTime
+    -active: Boolean
+    +create(name: String): Boolean
+    +rename(name: String): void
+    +getProducts(): List
+    +countProducts(): Integer
+    +delete(): Boolean
+}
+
+class Supplier {
+    -id: Long
+    -name: String
+    -phone: String
+    -email: String
+    -address: String
+    +create(name: String): Boolean
+    +updatePhone(phone: String): void
+    +updateAddress(address: String): void
+    +getDeliveries(): List
+    +delete(): Boolean
+}
+
+class Warehouse {
+    -id: Long
+    -name: String
+    -address: String
+    -capacity: Integer
+    -active: Boolean
+    +addProduct(productId: Long): void
+    +getStocks(): List
+    +getCapacity(): Integer
+    +updateAddress(address: String): void
+    +generateReport(): String
+}
+
+class Stock {
+    -id: Long
+    -productId: Long
+    -warehouseId: Long
+    -quantity: Integer
+    -updatedAt: DateTime
+    +increase(quantity: Integer): void
+    +decrease(quantity: Integer): Boolean
+    +getQuantity(): Integer
+    +checkAvailability(quantity: Integer): Boolean
+    +updateQuantity(quantity: Integer): void
+}
+
+class StockMovement {
+    -id: Long
+    -type: String
+    -date: DateTime
+    -userId: Long
+    -warehouseId: Long
+    -supplierId: Long
+    -documentNumber: String
+    -status: String
+    +create(type: String): Boolean
+    +addItem(productId: Long): void
+    +calculateTotal(): Decimal
+    +confirm(): Boolean
+    +cancel(): void
+}
+
+class MovementItem {
+    -id: Long
+    -movementId: Long
+    -productId: Long
+    -quantity: Integer
+    -unitPrice: Decimal
+    +calculateTotal(): Decimal
+    +updateQuantity(quantity: Integer): void
+    +updatePrice(price: Decimal): void
+    +getProduct(): Product
+    +validate(): Boolean
+}
+
+class StockController {
+    -request: Request
+    -stockService: Object
+    -validator: Object
+    -currentUser: User
+    -response: Response
+    +index(): Response
+    +store(request: Request): Response
+    +show(id: Long): Response
+    +update(id: Long, request: Request): Response
+    +destroy(id: Long): Response
+}
+
+Administrator --|> User
+
+Category "1" o-- "0..*" Product
+Warehouse "1" o-- "0..*" Stock
+
+Product "1" -- "0..*" Stock
+User "1" -- "0..*" StockMovement
+Warehouse "1" -- "0..*" StockMovement
+Supplier "0..1" -- "0..*" StockMovement
+
+StockMovement "1" *-- "1..*" MovementItem
+Product "1" -- "0..*" MovementItem
+
+StockController ..> Stock
+StockController ..> StockMovement
+
+@enduml
