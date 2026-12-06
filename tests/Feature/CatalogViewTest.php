@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\Inventory\Category;
 use App\Models\Inventory\StockItem;
 use App\Models\Inventory\Supplier;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -28,7 +29,7 @@ class CatalogViewTest extends TestCase
 
     public function test_create_form_validates_input(): void
     {
-        $this->post('/catalog', [
+        $this->actingAs(User::factory()->create())->post('/catalog', [
             'title' => '',
             'price' => 'invalid',
         ])->assertSessionHasErrors(['title', 'price']);
@@ -39,7 +40,7 @@ class CatalogViewTest extends TestCase
         $category = Category::factory()->create();
         $supplier = Supplier::factory()->create();
 
-        $this->post('/catalog', [
+        $this->actingAs(User::factory()->create())->post('/catalog', [
             'title' => 'Network Switch',
             'sku' => 'LAB7-TEST',
             'price' => 149.99,
@@ -64,9 +65,9 @@ class CatalogViewTest extends TestCase
 
     public function test_product_can_be_updated(): void
     {
-        $product = StockItem::factory()->create();
+        $product = StockItem::factory()->create(['user_id' => User::factory()->create()->id]);
 
-        $this->put(route('catalog.update', $product), [
+        $this->actingAs(User::findOrFail($product->user_id))->put(route('catalog.update', $product), [
             'title' => 'Updated product',
             'sku' => $product->sku,
             'price' => 200,
@@ -83,9 +84,9 @@ class CatalogViewTest extends TestCase
 
     public function test_product_can_be_deleted(): void
     {
-        $product = StockItem::factory()->create();
+        $product = StockItem::factory()->create(['user_id' => User::factory()->create()->id]);
 
-        $this->delete(route('catalog.destroy', $product))
+        $this->actingAs(User::findOrFail($product->user_id))->delete(route('catalog.destroy', $product))
             ->assertRedirect(route('catalog.index'));
 
         $this->assertDatabaseMissing('products', [

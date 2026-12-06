@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\Inventory\Category;
 use App\Models\Inventory\StockItem;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -24,7 +25,7 @@ class StockItemAccessTest extends TestCase
 
     public function test_missing_token_is_blocked(): void
     {
-        $this->postJson('/warehouse', [])
+        $this->actingAs(User::factory()->create())->postJson('/warehouse', [])
             ->assertStatus(403);
     }
 
@@ -32,7 +33,7 @@ class StockItemAccessTest extends TestCase
     {
         $category = Category::factory()->create();
 
-        $this->withHeaders([
+        $this->actingAs(User::factory()->create())->withHeaders([
             'X-Scanner-Token' => 'warehouse-scanner-2026',
         ])->postJson('/warehouse', [
             'category_id' => $category->id,
@@ -53,7 +54,7 @@ class StockItemAccessTest extends TestCase
 
     public function test_invalid_item_is_rejected(): void
     {
-        $this->withHeaders([
+        $this->actingAs(User::factory()->create())->withHeaders([
             'X-Scanner-Token' => 'warehouse-scanner-2026',
         ])->postJson('/warehouse', [])
             ->assertStatus(422);

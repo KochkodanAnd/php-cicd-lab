@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\Inventory\Category;
 use App\Models\Inventory\StockItem;
 use App\Models\Inventory\Supplier;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -40,7 +41,7 @@ class ProductDatabaseTest extends TestCase
         $category = Category::factory()->create();
         $suppliers = Supplier::factory()->count(2)->create();
 
-        $response = $this->withHeaders([
+        $response = $this->actingAs(User::factory()->create())->withHeaders([
             'X-Scanner-Token' => 'warehouse-scanner-2026',
         ])->postJson('/warehouse', [
             'category_id' => $category->id,
