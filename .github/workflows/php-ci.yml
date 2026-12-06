@@ -31,5 +31,8 @@ jobs:
       - name: Lint code with Pint
         run: ./vendor/bin/pint --test
 
+      - name: Ensure SQLite database exists
+        run: touch database/database.sqlite
+
       - name: Run Application Tests
         run: php artisan test

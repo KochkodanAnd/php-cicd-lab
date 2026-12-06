@@ -4,57 +4,57 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Inventory\StockItem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class StockItemController extends Controller
 {
-    private array $items = [
-        ['id' => 1, 'sku' => 'CAT6-305', 'title' => 'Cat6 Cable', 'quantity' => 25, 'location_zone' => 'A1'],
-        ['id' => 2, 'sku' => 'RJ45-100', 'title' => 'RJ45 Connectors', 'quantity' => 100, 'location_zone' => 'B2'],
-        ['id' => 3, 'sku' => 'RG6-305', 'title' => 'RG6 Cable', 'quantity' => 15, 'location_zone' => 'C1'],
-    ];
-
     public function index(): JsonResponse
     {
+        $items = StockItem::with(['category', 'suppliers'])
+            ->where('is_active', true)
+            ->paginate(15);
+
         return response()->json([
             'status' => 'success',
-            'data' => $this->items,
+            'data' => $items,
         ]);
     }
 
     public function show(string $id): JsonResponse
     {
-        foreach ($this->items as $item) {
-            if ($item['id'] === (int) $id) {
-                return response()->json([
-                    'status' => 'success',
-                    'data' => $item,
-                ]);
-            }
-        }
+        $item = StockItem::with(['category', 'suppliers'])->findOrFail((int) $id);
 
         return response()->json([
-            'status' => 'error',
-            'message' => 'Stock item not found',
-        ], 404);
+            'status' => 'success',
+            'data' => $item,
+        ]);
     }
 
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'sku' => ['required', 'string', 'max:100'],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'sku' => ['required', 'string', 'max:100', 'unique:products,sku'],
             'title' => ['required', 'string', 'max:255'],
+            'price' => ['required', 'numeric', 'min:0'],
             'quantity' => ['required', 'integer', 'min:0'],
             'location_zone' => ['required', 'string', 'max:50'],
+            'suppliers' => ['sometimes', 'array'],
+            'suppliers.*' => ['integer', 'exists:suppliers,id'],
         ]);
 
-        $item = array_merge(
-            ['id' => count($this->items) + 1],
-            $validated
-        );
+        $item = DB::transaction(function () use ($validated) {
+            $suppliers = $validated['suppliers'] ?? [];
+            unset($validated['suppliers']);
 
-        $this->items[] = $item;
+            $item = StockItem::create($validated);
+            $item->suppliers()->sync($suppliers);
+
+            return $item->load(['category', 'suppliers']);
+        });
 
         return response()->json([
             'status' => 'created',

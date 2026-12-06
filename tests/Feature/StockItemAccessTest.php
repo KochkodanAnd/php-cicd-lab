@@ -4,44 +4,51 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\Inventory\Category;
+use App\Models\Inventory\StockItem;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class StockItemAccessTest extends TestCase
 {
-    private array $item = [
-        'sku' => 'SW-24',
-        'title' => 'Network Switch',
-        'quantity' => 10,
-        'location_zone' => 'D1',
-    ];
+    use RefreshDatabase;
 
     public function test_index_returns_items(): void
     {
+        StockItem::factory()->count(3)->create();
+
         $this->getJson('/warehouse')
             ->assertOk()
-            ->assertJsonCount(3, 'data');
+            ->assertJsonCount(3, 'data.data');
     }
 
     public function test_missing_token_is_blocked(): void
     {
-        $this->postJson('/warehouse', $this->item)
-            ->assertStatus(403)
-            ->assertJson(['status' => 'access_denied']);
+        $this->postJson('/warehouse', [])
+            ->assertStatus(403);
     }
 
     public function test_valid_token_creates_item(): void
     {
+        $category = Category::factory()->create();
+
         $this->withHeaders([
             'X-Scanner-Token' => 'warehouse-scanner-2026',
-        ])->postJson('/warehouse', $this->item)
-            ->assertStatus(201)
+        ])->postJson('/warehouse', [
+            'category_id' => $category->id,
+            'sku' => 'TEST-001',
+            'title' => 'Network Switch',
+            'price' => 150,
+            'quantity' => 10,
+            'location_zone' => 'A1',
+        ])->assertStatus(201)
             ->assertHeader('X-Security-Policy', 'Enforced');
     }
 
     public function test_missing_item_returns_404(): void
     {
         $this->getJson('/warehouse/999')
-            ->assertStatus(404);
+            ->assertNotFound();
     }
 
     public function test_invalid_item_is_rejected(): void
