@@ -5,7 +5,7 @@
     <input type="{{ $type }}"
         id="{{ $name }}"
         name="{{ $name }}"
-        value="{{ old($name, $value) }}"
+        value="{{ $type === 'password' ? '' : old($name, $value) }}"
         class="form-control @error($name) is-invalid @enderror"
         {{ $attributes }}>
     @error($name)

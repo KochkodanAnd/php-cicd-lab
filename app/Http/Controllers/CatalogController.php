@@ -40,6 +40,8 @@ class CatalogController extends Controller
 
     public function edit(StockItem $catalog)
     {
+        $this->authorize('update', $catalog);
+
         return view('catalog.form', [
             'item' => $catalog->load('suppliers'),
             'categories' => Category::orderBy('name')->get(),
@@ -64,7 +66,9 @@ class CatalogController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorize('create', StockItem::class);
         $data = $this->validated($request);
+        $data['user_id'] = $request->user()->id;
 
         DB::transaction(function () use ($data) {
             $ids = $data['suppliers'] ?? [];
@@ -80,6 +84,7 @@ class CatalogController extends Controller
 
     public function update(Request $request, StockItem $catalog)
     {
+        $this->authorize('update', $catalog);
         $data = $this->validated($request, $catalog);
 
         DB::transaction(function () use ($data, $catalog) {
@@ -96,6 +101,7 @@ class CatalogController extends Controller
 
     public function destroy(StockItem $catalog)
     {
+        $this->authorize('delete', $catalog);
         $catalog->delete();
 
         return redirect()->route('catalog.index')

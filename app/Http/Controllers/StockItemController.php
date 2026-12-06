@@ -47,6 +47,7 @@ class StockItemController extends Controller
         ]);
 
         $item = DB::transaction(function () use ($validated) {
+            $validated['user_id'] = auth()->id();
             $suppliers = $validated['suppliers'] ?? [];
             unset($validated['suppliers']);
 

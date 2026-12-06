@@ -22,6 +22,19 @@
             <a class="text-white text-decoration-none" href="{{ route('supplier-ui.index') }}">Suppliers</a>
         </div>
     </div>
+        <div class="d-flex align-items-center gap-3">
+            @guest
+                <a class="text-white" href="{{ route('login') }}">Login</a>
+                <a class="text-white" href="{{ route('register') }}">Register</a>
+            @endguest
+            @auth
+                <span class="text-white">{{ auth()->user()->name }}</span>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="btn btn-sm btn-outline-light">Logout</button>
+                </form>
+            @endauth
+        </div>
 </nav>
 <main class="container pb-5">
     @if(session('success'))

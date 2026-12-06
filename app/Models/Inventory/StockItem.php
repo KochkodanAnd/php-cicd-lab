@@ -17,6 +17,7 @@ class StockItem extends Model
 
     protected $fillable = [
         'category_id',
+        'user_id',
         'sku',
         'title',
         'price',

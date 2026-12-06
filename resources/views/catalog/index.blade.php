@@ -31,12 +31,16 @@
             <td>{{ $item->quantity }}</td>
             <td class="text-nowrap">
                 <a class="btn btn-sm btn-outline-primary" href="{{ route('catalog.show', $item) }}">View</a>
+                @can('update', $item)
                 <a class="btn btn-sm btn-outline-warning" href="{{ route('catalog.edit', $item) }}">Edit</a>
-                <form class="d-inline" method="POST" action="{{ route('catalog.destroy', $item) }}" onsubmit="return confirm('Delete product?')">
+                @endcan
+                @can('delete', $item)
+<form class="d-inline" method="POST" action="{{ route('catalog.destroy', $item) }}" onsubmit="return confirm('Delete product?')">
                     @csrf
                     @method('DELETE')
                     <button class="btn btn-sm btn-outline-danger">Delete</button>
                 </form>
+@endcan
             </td>
         </tr>
     @empty
