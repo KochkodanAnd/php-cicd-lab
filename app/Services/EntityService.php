@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
-function calculateTotal(float $price, int $quantity): float
-{
-    return $price * $quantity;
-}
+namespace App\Services;
 
-function applyDiscount(float $price, float $discount): float
+use App\Interfaces\LoggerInterface;
+use App\Models\AbstractEntity;
+
+final class EntityService
 {
-    if ($discount < 0 || $discount > 100) {
-        throw new Exception('Invalid discount value!');
+    public function __construct(private LoggerInterface $logger) {}
+
+    public function register(AbstractEntity $entity): void
+    {
+        $this->logger->log('Зареєстровано: '.$entity->getDetails());
     }
-
-    return $price - ($price * ($discount / 100));
 }
