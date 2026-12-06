@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Inventory\Category;
+use App\Models\Inventory\StockItem;
+use App\Models\Inventory\Supplier;
 use Illuminate\Http\JsonResponse;
 
 class WarehouseReportController extends Controller
@@ -12,8 +15,10 @@ class WarehouseReportController extends Controller
     {
         return response()->json([
             'warehouse' => 'Main warehouse',
-            'total_products' => 3,
-            'total_quantity' => 140,
+            'total_products' => StockItem::count(),
+            'total_quantity' => StockItem::sum('quantity'),
+            'total_categories' => Category::count(),
+            'total_suppliers' => Supplier::count(),
         ]);
     }
 }
