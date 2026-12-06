@@ -1,12 +1,14 @@
 <?php
 
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DirectoryController;
 use App\Http\Controllers\StockItemController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\WarehouseReportController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('welcome'));
+Route::get('/', fn () => view('home'))->name('home');
 
 Route::get('/health', fn () => response()->json([
     'status' => 'OK',
@@ -29,3 +31,13 @@ Route::prefix('suppliers')->name('suppliers.')->group(function () {
     Route::get('/', [SupplierController::class, 'index'])->name('index');
     Route::get('/{id}', [SupplierController::class, 'show'])->whereNumber('id')->name('show');
 });
+
+Route::resource('catalog', CatalogController::class);
+
+Route::resource('category-ui', DirectoryController::class)
+    ->parameters(['category-ui' => 'id'])
+    ->except(['show']);
+
+Route::resource('supplier-ui', DirectoryController::class)
+    ->parameters(['supplier-ui' => 'id'])
+    ->except(['show']);
