@@ -4,3 +4,13 @@
 .vscode/
 .phpunit.result.cache
 .phpunit.cache/
+
+/vendor/
+/node_modules/
+/.env
+/database/*.sqlite
+/temp_laravel/
+/public/build/
+/public/hot
+/public/storage
+/storage/*.key
