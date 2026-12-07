@@ -1,17 +1,19 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Product\StoreProductRequest;
+use App\Http\Requests\Product\UpdateProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Models\Inventory\StockItem;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
+use App\Services\ProductService;
 use OpenApi\Attributes as OA;
 
 class ProductApiController extends Controller
 {
+    public function __construct(private readonly ProductService $productService) {}
+
     #[OA\Get(
         path: '/products',
         summary: 'List products',
@@ -23,7 +25,7 @@ class ProductApiController extends Controller
     public function index()
     {
         return ProductResource::collection(
-            StockItem::with(['category', 'suppliers'])->paginate(10)
+            $this->productService->getPaginatedList()
         );
     }
 
@@ -42,20 +44,6 @@ class ProductApiController extends Controller
     public function show(StockItem $product)
     {
         return new ProductResource($product->load(['category', 'suppliers']));
-    }
-
-    private function validated(Request $request, ?StockItem $product = null): array
-    {
-        return $request->validate([
-            'title' => ['required', 'string', 'min:3', 'max:255'],
-            'sku' => ['required', 'string', Rule::unique('products', 'sku')->ignore($product?->id)],
-            'price' => ['required', 'numeric', 'min:0'],
-            'quantity' => ['required', 'integer', 'min:0'],
-            'location_zone' => ['required', 'string', 'max:50'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'suppliers' => ['nullable', 'array'],
-            'suppliers.*' => ['integer', 'exists:suppliers,id'],
-        ]);
     }
 
     #[OA\Post(
@@ -84,22 +72,11 @@ class ProductApiController extends Controller
             new OA\Response(response: 422, description: 'Validation error'),
         ]
     )]
-    public function store(Request $request)
+    public function store(StoreProductRequest $request)
     {
         $this->authorize('create', StockItem::class);
 
-        $data = $this->validated($request);
-        $data['user_id'] = $request->user()->id;
-
-        $product = DB::transaction(function () use ($data) {
-            $ids = $data['suppliers'] ?? [];
-            unset($data['suppliers']);
-
-            $product = StockItem::create($data);
-            $product->suppliers()->sync($ids);
-
-            return $product;
-        });
+        $product = $this->productService->createProduct($request->validated(), $request->user());
 
         return (new ProductResource(
             $product->load(['category', 'suppliers'])
@@ -137,19 +114,11 @@ class ProductApiController extends Controller
             new OA\Response(response: 422, description: 'Validation error'),
         ]
     )]
-    public function update(Request $request, StockItem $product)
+    public function update(UpdateProductRequest $request, StockItem $product)
     {
         $this->authorize('update', $product);
 
-        $data = $this->validated($request, $product);
-
-        DB::transaction(function () use ($data, $product) {
-            $ids = $data['suppliers'] ?? [];
-            unset($data['suppliers']);
-
-            $product->update($data);
-            $product->suppliers()->sync($ids);
-        });
+        $product = $this->productService->updateProduct($product, $request->validated());
 
         return new ProductResource($product->load(['category', 'suppliers']));
     }
@@ -173,7 +142,7 @@ class ProductApiController extends Controller
     {
         $this->authorize('delete', $product);
 
-        $product->delete();
+        $this->productService->deleteProduct($product);
 
         return response()->noContent();
     }

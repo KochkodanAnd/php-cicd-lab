@@ -131,7 +131,7 @@
                     "Products"
                 ],
                 "summary": "List products",
-                "operationId": "645256586450da9881e2fe9ed1024521",
+                "operationId": "3585b45f42921491eef9c5a91fa8d2a8",
                 "responses": {
                     "200": {
                         "description": "Success"
@@ -143,7 +143,7 @@
                     "Products"
                 ],
                 "summary": "Create product",
-                "operationId": "5c64e84cc4ad3cc8d4f458a2164932fa",
+                "operationId": "4ae952b2edbdb753c67f42b39a9d3af4",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -222,7 +222,7 @@
                     "Products"
                 ],
                 "summary": "Get product",
-                "operationId": "1add5d6cf95e0730ed090c24b93c604f",
+                "operationId": "b785daed0806e62fa44dc00211ca82b3",
                 "parameters": [
                     {
                         "name": "id",
@@ -247,7 +247,7 @@
                     "Products"
                 ],
                 "summary": "Update owned product",
-                "operationId": "add069f67ed897076cc45c09fb835f4b",
+                "operationId": "0c0a59fadfffdbb923df5489c0151b48",
                 "parameters": [
                     {
                         "name": "id",
@@ -336,7 +336,7 @@
                     "Products"
                 ],
                 "summary": "Delete owned product",
-                "operationId": "b589f291e75dfe26c40b68c1e289cd52",
+                "operationId": "1d718b2716fd9d7bbd91b05e7690f902",
                 "parameters": [
                     {
                         "name": "id",

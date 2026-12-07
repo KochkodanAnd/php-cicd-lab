@@ -1,20 +1,19 @@
 <?php
 
-use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DirectoryController;
+use App\Http\Controllers\HealthCheckController;
+use App\Http\Controllers\SentryTestController;
 use App\Http\Controllers\StockItemController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\WarehouseReportController;
+use App\Http\Controllers\Web\CatalogController;
 use App\Http\Controllers\WebAuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('home'))->name('home');
+Route::view('/', 'home')->name('home');
 
-Route::get('/health', fn () => response()->json([
-    'status' => 'OK',
-    'timestamp' => now(),
-]))->name('health');
+Route::get('/health', HealthCheckController::class)->name('health');
 
 Route::prefix('warehouse')->name('warehouse.')->group(function () {
     Route::get('/', [StockItemController::class, 'index'])->name('index');
@@ -56,3 +55,6 @@ Route::post('/logout', [WebAuthController::class, 'logout'])
 
 Route::get('/catalog/{catalog}', [CatalogController::class, 'show'])
     ->whereNumber('catalog')->name('catalog.show');
+
+Route::get('/sentry-test', SentryTestController::class)
+    ->middleware('auth')->name('sentry.test');
