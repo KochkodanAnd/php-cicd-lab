@@ -2,21 +2,23 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Web;
 
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Product\StoreProductRequest;
+use App\Http\Requests\Product\UpdateProductRequest;
 use App\Models\Inventory\Category;
 use App\Models\Inventory\StockItem;
 use App\Models\Inventory\Supplier;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
+use App\Services\ProductService;
 
 class CatalogController extends Controller
 {
+    public function __construct(private readonly ProductService $productService) {}
+
     public function index()
     {
-        $items = StockItem::with(['category', 'suppliers'])
-            ->latest('id')->paginate(10);
+        $items = $this->productService->getPaginatedList();
 
         return view('catalog.index', compact('items'));
     }
@@ -50,50 +52,19 @@ class CatalogController extends Controller
         ]);
     }
 
-    private function validated(Request $request, ?StockItem $item = null): array
-    {
-        return $request->validate([
-            'title' => ['required', 'string', 'min:3', 'max:255'],
-            'sku' => ['required', 'string', Rule::unique('products', 'sku')->ignore($item?->id)],
-            'price' => ['required', 'numeric', 'min:0'],
-            'quantity' => ['required', 'integer', 'min:0'],
-            'location_zone' => ['required', 'string', 'max:50'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'suppliers' => ['nullable', 'array'],
-            'suppliers.*' => ['integer', 'exists:suppliers,id'],
-        ]);
-    }
-
-    public function store(Request $request)
+    public function store(StoreProductRequest $request)
     {
         $this->authorize('create', StockItem::class);
-        $data = $this->validated($request);
-        $data['user_id'] = $request->user()->id;
-
-        DB::transaction(function () use ($data) {
-            $ids = $data['suppliers'] ?? [];
-            unset($data['suppliers']);
-
-            $item = StockItem::create($data);
-            $item->suppliers()->sync($ids);
-        });
+        $this->productService->createProduct($request->validated(), $request->user());
 
         return redirect()->route('catalog.index')
             ->with('success', 'Product created successfully!');
     }
 
-    public function update(Request $request, StockItem $catalog)
+    public function update(UpdateProductRequest $request, StockItem $catalog)
     {
         $this->authorize('update', $catalog);
-        $data = $this->validated($request, $catalog);
-
-        DB::transaction(function () use ($data, $catalog) {
-            $ids = $data['suppliers'] ?? [];
-            unset($data['suppliers']);
-
-            $catalog->update($data);
-            $catalog->suppliers()->sync($ids);
-        });
+        $this->productService->updateProduct($catalog, $request->validated());
 
         return redirect()->route('catalog.index')
             ->with('success', 'Product updated successfully!');
@@ -102,7 +73,7 @@ class CatalogController extends Controller
     public function destroy(StockItem $catalog)
     {
         $this->authorize('delete', $catalog);
-        $catalog->delete();
+        $this->productService->deleteProduct($catalog);
 
         return redirect()->route('catalog.index')
             ->with('success', 'Product deleted successfully!');
